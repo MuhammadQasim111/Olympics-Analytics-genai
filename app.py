@@ -346,11 +346,12 @@ st.header("🤖 Olympics GenAI Copilot (Powered by Gemini & Web Search)")
 # Configure Gemini
 # ----------------------------------
 # SECURITY NOTE: Using Streamlit secrets is the recommended way to handle API keys.
-# We check st.secrets first, then fallback to the provided key with a warning.
-GEMINI_API_KEY = st.secrets.get("GEMINI_API_KEY", "AIzaSyDRDkrsXAmXJ0FrR8wAIigOtElqUADt3hw")
+# If not found in secrets, we allow the user to input it via the sidebar.
+GEMINI_API_KEY = st.secrets.get("GEMINI_API_KEY") or st.sidebar.text_input("Enter Gemini API Key", type="password")
 
-if GEMINI_API_KEY == "AIzaSyDRDkrsXAmXJ0FrR8wAIigOtElqUADt3hw":
-    st.sidebar.warning("Using fallback API Key. For better security, set GEMINI_API_KEY in streamlit secrets.")
+if not GEMINI_API_KEY:
+    st.sidebar.warning("Please provide a Gemini API Key to use the Copilot.")
+    st.stop()
 
 try:
     genai.configure(api_key=GEMINI_API_KEY)
